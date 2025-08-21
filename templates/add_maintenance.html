@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Maintenance - Car Rental System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#">Car Rental</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('cars') }}">Cars</a></li>
+        <li class="nav-item"><a class="nav-link active" href="{{ url_for('add_maintenance') }}">Add Maintenance</a></li>
+      </ul>
+      <a class="btn btn-outline-light" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Form Content -->
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card shadow">
+        <div class="card-body">
+          <h3 class="card-title mb-4 text-center">Add Maintenance Record</h3>
+
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              <div class="alert alert-danger">
+                {% for message in messages %}
+                  <div>{{ message }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label">Select Car</label>
+              <select name="car_id" class="form-select" required>
+                {% for car in cars %}
+                  <option value="{{ car.CarID }}">{{ car.CarName }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Service Date</label>
+              <input type="date" name="service_date" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Service Details</label>
+              <textarea name="details" class="form-control" rows="4" required></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Cost ($)</label>
+              <input type="text" name="cost" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Add Maintenance</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

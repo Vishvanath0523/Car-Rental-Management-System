@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cars - Car Rental System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#">Car Rental</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link active" href="{{ url_for('cars') }}">Cars</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('customers') }}">Customers</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('add_rental') }}">Add Rental</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('add_payment') }}">Add Payment</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('add_maintenance') }}">Add Maintenance</a>
+        </li>
+      </ul>
+      <a class="btn btn-outline-light" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Page Content -->
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Cars</h2>
+    <a href="{{ url_for('add_car') }}" class="btn btn-primary">+ Add New Car</a>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="alert alert-success">
+        {% for message in messages %}
+          <div>{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for car in cars %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          {% if car.CarImage %}
+            <img src="{{ car.CarImage }}" class="card-img-top img-fluid" 
+                 style="max-height: 200px; width: 100%; object-fit: cover;" 
+                 alt="Car Image">
+          {% endif %}
+          <div class="card-body">
+            <h5 class="card-title">{{ car.CarName }}</h5>
+            <p class="card-text">{{ car.Description }}</p>
+          </div>
+          <div class="card-footer bg-white border-0">
+            <div class="d-flex justify-content-between">
+              <a href="{{ url_for('car_details', car_id=car.CarID) }}" class="btn btn-sm btn-info">Details</a>
+              <a href="{{ url_for('edit_car', car_id=car.CarID) }}" class="btn btn-sm btn-warning">Edit</a>
+              <form method="POST" action="{{ url_for('delete_car', car_id=car.CarID) }}" onsubmit="return confirm('Are you sure you want to delete this car?');">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

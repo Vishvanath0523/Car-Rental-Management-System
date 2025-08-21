@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Print Customer - {{ customer.FullName }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* Print-friendly styles */
+    @media print {
+      .no-print { display: none !important; }
+      body { font-size: 12pt; }
+      .container { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-4">
+    <!-- Header and Print Button (not printed) -->
+    <div class="d-flex justify-content-between align-items-center no-print">
+      <h1>Customer: {{ customer.FullName }}</h1>
+      <button onclick="window.print();" class="btn btn-primary">Print to PDF</button>
+    </div>
+
+    <!-- Customer Contact Info -->
+    <div class="mt-4">
+      <h3>Contact Information</h3>
+      <p><strong>Phone:</strong> {{ customer.Phone }}</p>
+      <p><strong>Email:</strong> {{ customer.Email }}</p>
+    </div>
+
+    <!-- Rental Details -->
+    <div class="mt-4">
+      <h3>Rental History</h3>
+      {% if customer.rentals %}
+        <ul class="list-group">
+          {% for rental in customer.rentals %}
+            <li class="list-group-item">
+              <strong>Car:</strong> {{ rental.car.CarName }}<br>
+              <strong>Rental Date:</strong> {{ rental.RentalDate.strftime('%m/%d/%Y') if rental.RentalDate else 'N/A' }}<br>
+              <strong>Return Date:</strong> {{ rental.ReturnDate.strftime('%m/%d/%Y') if rental.ReturnDate else 'N/A' }}<br>
+              <strong>Payments:</strong>
+              {% if rental.payments %}
+                <ul>
+                  {% for payment in rental.payments %}
+                    <li>${{ "%.2f"|format(payment.Amount) }} on {{ payment.PaymentDate.strftime('%m/%d/%Y') if payment.PaymentDate else 'N/A' }}</li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                None
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No rentals found.</p>
+      {% endif %}
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

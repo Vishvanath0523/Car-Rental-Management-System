@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customers - Car Rental System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* Print-friendly styles */
+    @media print {
+      .no-print { display: none !important; }
+      body { font-size: 12pt; }
+      table { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-4">
+    <!-- Header with Print and Cars buttons -->
+    <div class="d-flex justify-content-between align-items-center no-print mb-3">
+      <h1>Customer List</h1>
+      <div>
+        <a href="{{ url_for('cars') }}" class="btn btn-secondary me-2">Cars</a>
+        <button onclick="window.print();" class="btn btn-primary">Print Entire Page</button>
+      </div>
+    </div>
+
+    <table class="table table-bordered table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>ID</th>
+          <th>Full Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Rentals</th>
+          <th style="width: 240px;" class="no-print">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for customer in customers %}
+        <tr>
+          <td>{{ customer.CustomerID }}</td>
+          <td>{{ customer.FullName }}</td>
+          <td>{{ customer.Phone }}</td>
+          <td>{{ customer.Email }}</td>
+          <td>
+            {% if customer.rentals %}
+              <ul class="list-unstyled">
+                {% for rental in customer.rentals %}
+                  <li>
+                    <strong>Car:</strong> {{ rental.car.CarName }}<br>
+                    <strong>LicenseNumber:</strong> {{ rental.LicenseNumber}}<br>
+                    <strong>Rental Date:</strong> {{ rental.RentalDate.strftime('%m/%d/%Y') if rental.RentalDate else 'N/A' }}<br>
+                    <strong>Return Date:</strong> {{ rental.ReturnDate.strftime('%m/%d/%Y') if rental.ReturnDate else 'N/A' }}<br>
+                    <strong>Payment(s):</strong>
+                    {% if rental.payments %}
+                      <ul>
+                        {% for payment in rental.payments %}
+                          <li>${{ "%.2f"|format(payment.Amount) }} on {{ payment.PaymentDate.strftime('%m/%d/%Y') if payment.PaymentDate else 'N/A' }}</li>
+                        {% endfor %}
+                      </ul>
+                    {% else %}
+                      None
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              No rentals.
+            {% endif %}
+          </td>
+          <td class="no-print">
+            <a href="{{ url_for('edit_customer', customer_id=customer.CustomerID) }}" class="btn btn-sm btn-warning">Edit</a>
+            <a href="{{ url_for('print_customer', customer_id=customer.CustomerID) }}" target="_blank" class="btn btn-sm btn-secondary">Print</a>
+            <form method="POST" action="{{ url_for('delete_customer', customer_id=customer.CustomerID) }}" style="display:inline;" onsubmit="return confirm('Delete this customer?');">
+              <button class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center">No customers found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
